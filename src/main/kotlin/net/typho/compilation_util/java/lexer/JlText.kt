@@ -1,11 +1,11 @@
 package net.typho.compilation_util.java.lexer
 
-import net.typho.parsing_util.StringView
+import net.typho.standard_util.string.CharView
 
 class JlText(
-    range: StringView,
+    range: CharView,
     @JvmField
-    val contentsRange: StringView,
+    val contentsRange: CharView,
     @JvmField
     val quoteType: String
 ) : JlToken(range) {

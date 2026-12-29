@@ -1,9 +1,9 @@
 package net.typho.compilation_util.java.lexer
 
-import net.typho.parsing_util.StringView
+import net.typho.standard_util.string.CharView
 
 class JlIdentifier(
-    range: StringView
+    range: CharView
 ) : JlToken(range) {
     override fun copyWithOffset(offset: Int, text: CharSequence) = JlIdentifier(range = this.text.offset(offset, text))
 }

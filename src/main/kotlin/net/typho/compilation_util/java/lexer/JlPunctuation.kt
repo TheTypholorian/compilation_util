@@ -1,18 +1,19 @@
 package net.typho.compilation_util.java.lexer
 
-import net.typho.parsing_util.StringView
+import net.typho.standard_util.string.CharView
 
 class JlPunctuation(
     text: CharSequence,
     @JvmField
     val index: Int
-) : JlToken(StringView(text, index..index + 1)) {
+) : JlToken(CharView(text, index..index + 1)) {
+    val char: Char
+        get() = text.text[index]
+
     override fun copyWithOffset(offset: Int, text: CharSequence) = JlPunctuation(
         text,
         index + offset
     )
-    val char: Char
-        get() = text.text[index]
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -25,9 +26,5 @@ class JlPunctuation(
 
     override fun hashCode(): Int {
         return index
-    }
-
-    override fun toString(): String {
-        return "${javaClass.simpleName} at ${text.rangeAsLineColumn()}: $text"
     }
 }

@@ -698,7 +698,7 @@ public class JavaTest<T extends Number & Comparable<T>>
         }
     }
 
-    public static non-sealed class Rectangle implements Shape {
+    public static non_sealed class Rectangle implements Shape {
         protected final double width;
         protected final double height;
 

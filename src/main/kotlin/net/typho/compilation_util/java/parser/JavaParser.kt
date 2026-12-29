@@ -1,14 +1,114 @@
 package net.typho.compilation_util.java.parser
 
-import net.typho.compilation_util.java.ExtraOpcodes
-import net.typho.compilation_util.java.ExtraOpcodes.toExtraAccessString
 import net.typho.compilation_util.java.JPath
-import net.typho.compilation_util.java.TypeArgumentRelativity
 import net.typho.compilation_util.java.lexer.*
-import net.typho.parsing_util.ParsingIterator
-import net.typho.parsing_util.error.DataReadException
-import org.objectweb.asm.Opcodes
+import net.typho.standard_util.collection.ParsingIterator
+import net.typho.standard_util.collection.register
 
+open class JavaParser {
+    @JvmField
+    val primitives = mutableMapOf<String, KeywordType>()
+
+    init {
+        primitives.register(
+            KeywordType.BYTE,
+            KeywordType.SHORT,
+            KeywordType.CHAR,
+            KeywordType.INT,
+            KeywordType.LONG,
+            KeywordType.FLOAT,
+            KeywordType.DOUBLE,
+            KeywordType.VOID
+        )
+    }
+
+    infix fun <V> V.at(range: IntRange) = JpValue(this, range)
+
+    infix fun <V> V.at(token: JlToken) = at(token.text.range)
+
+    fun <V> V.at(token: JlToken?, file: JlFile): JpValue<V> {
+        return at(token?.text?.range ?: file.lastChar())
+    }
+
+    fun ParsingIterator<JlToken>.endOfLineOrError(visitor: JpVisitor, file: JlFile) {
+        val token = nextOrNull()
+
+        if ((token as? JlPunctuation?)?.char != ';') {
+            visitor.visitError("Expected semicolon, got $token".at(token, file))
+        }
+    }
+
+    open fun readPath(iterator: ParsingIterator<JlToken>, file: JlFile, allowPrimitive: Boolean): JpValue<JPath> {
+        if (allowPrimitive) {
+            val token = iterator.peek()
+
+            if (token is JlIdentifier && token.text.toString() in primitives) {
+                iterator.next()
+                return JPath(token.text.toString()) at token
+            }
+        }
+
+        val path = mutableListOf<JlToken>()
+        val start = iterator.peek().text.range.first
+        var end = start + 1
+
+        while (true) {
+            val token = iterator.peek()
+
+            if (token !is JlIdentifier) {
+                if (token is JlPunctuation && token.char == '*') {
+                    iterator.next()
+                    end = token.text.range.last
+                    path.add(token)
+                    break
+                } else {
+                    break
+                }
+            }
+
+            iterator.next()
+            end = token.text.range.last
+            path.add(token)
+
+            if ((iterator.peekOrNull() as? JlPunctuation)?.char != '.') {
+                break
+            }
+
+            iterator.next()
+            end = token.text.range.last
+        }
+
+        return JPath(path.joinToString(separator = ".") { it.text.toString() }) at (start until end)
+    }
+
+    open fun readFile(file: JlFile, visitor: JpVisitor) {
+        val iterator = ParsingIterator(file.tokens.filter { it !is JlComment })
+
+        val token = iterator.peek()
+
+        if (token is JlIdentifier && token.text.matches("package")) {
+            iterator.next()
+            val path = readPath(iterator, file, false)
+            visitor.visitPackage(KeywordType.PACKAGE at token, path)
+            iterator.endOfLineOrError(visitor, file)
+        }
+
+        while (true) {
+            val token = iterator.peek()
+
+            if (token is JlIdentifier && token.text.matches("import")) {
+                iterator.next()
+                val path = readPath(iterator, file, false)
+                visitor.visitImport(KeywordType.IMPORT at token, path)
+                iterator.endOfLineOrError(visitor, file)
+            } else {
+                break
+            }
+        }
+    }
+}
+
+/*
 @Suppress("UNCHECKED_CAST")
 open class JavaParser {
     @JvmField
@@ -763,3 +863,4 @@ open class JavaParser {
         return file
     }
 }
+ */

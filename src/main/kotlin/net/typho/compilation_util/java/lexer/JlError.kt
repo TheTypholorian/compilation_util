@@ -1,9 +1,9 @@
 package net.typho.compilation_util.java.lexer
 
-import net.typho.parsing_util.StringView
+import net.typho.standard_util.string.CharView
 
 class JlError(
-    range: StringView,
+    range: CharView,
     @JvmField
     val message: String
 ) : JlToken(range) {
@@ -13,6 +13,6 @@ class JlError(
     )
 
     override fun toString(): String {
-        return "${javaClass.simpleName} at ${text.rangeAsLineColumn()} (text $text): $message"
+        return "${javaClass.simpleName}($text): $message"
     }
 }

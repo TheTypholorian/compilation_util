@@ -1,7 +1,6 @@
 package net.typho.compilation_util.java
 
 import net.typho.compilation_util.java.analyzer.lookup.ClassLookup
-import net.typho.parsing_util.error.DataReadException
 import org.objectweb.asm.Type
 
 @JvmName("plusNullable")
@@ -42,7 +41,7 @@ data class JPath(
     @JvmField
     val path: String
 ) {
-    constructor(tokens: List<CharSequence>) : this(if (tokens.isEmpty()) throw DataReadException("Empty path") else tokens.joinToString("."))
+    constructor(tokens: List<CharSequence>) : this(if (tokens.isEmpty()) throw IllegalArgumentException("Empty path") else tokens.joinToString("."))
 
     constructor(type: Type) : this(type.className.replace('/', '.'))
 
