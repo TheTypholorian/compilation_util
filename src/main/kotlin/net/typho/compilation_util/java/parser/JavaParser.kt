@@ -50,6 +50,7 @@ open class JavaParser {
             "mandated" -> Opcodes.ACC_MANDATED
             "module" -> Opcodes.ACC_MODULE
             "sealed" -> ExtraOpcodes.ACC_SEALED
+            "default" -> ExtraOpcodes.ACC_DEFAULT
             else -> null
         }?.let {
             iterator.next()
